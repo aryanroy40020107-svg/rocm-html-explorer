@@ -10,7 +10,7 @@ from collections import defaultdict
 
 VERSION_META = [
     {
-        "tag": "rocm-1.9.2",
+        "tag": "roc-1.9.2",
         "era": "Birth Era (HCC + Early HIP)",
         "repo": "ROCm/HIP",
         "repo_url": "https://github.com/ROCm/HIP",
