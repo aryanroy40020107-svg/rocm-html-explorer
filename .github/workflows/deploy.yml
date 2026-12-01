@@ -1,0 +1,39 @@
+name: Build and Deploy Full ROCm Timeline Explorer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout script repository
+        uses: actions/checkout@v4
+
+      - name: Fetch ROCm Birth (ROCm/HIP) and CLR (ROCm/clr) Milestones
+        run: |
+          mkdir -p /tmp/repos
+          git clone --depth 1 --branch rocm-1.9.2 https://github.com/ROCm/HIP.git /tmp/repos/rocm-1.9.2
+          git clone --depth 1 --branch rocm-3.5.0 https://github.com/ROCm/HIP.git /tmp/repos/rocm-3.5.0
+          git clone --depth 1 --branch rocm-5.7.0 https://github.com/ROCm/clr.git /tmp/repos/rocm-5.7.0
+          git clone --depth 1 --branch rocm-6.0.0 https://github.com/ROCm/clr.git /tmp/repos/rocm-6.0.0
+          git clone --depth 1 --branch rocm-7.2.4 https://github.com/ROCm/clr.git /tmp/repos/rocm-7.2.4
+
+      - name: Generate Multi-Version Clickable HTML
+        run: |
+          python3 build_html.py /tmp/repos /tmp/site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/site
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
