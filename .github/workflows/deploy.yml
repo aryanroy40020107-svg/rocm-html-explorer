@@ -15,16 +15,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout script repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Fetch ROCm Birth (ROCm/HIP) and CLR (ROCm/clr) Milestones
         run: |
+          set -euo pipefail
           mkdir -p /tmp/repos
-          git clone --depth 1 --branch rocm-1.9.2 https://github.com/ROCm/HIP.git /tmp/repos/rocm-1.9.2
-          git clone --depth 1 --branch rocm-3.5.0 https://github.com/ROCm/HIP.git /tmp/repos/rocm-3.5.0
-          git clone --depth 1 --branch rocm-5.7.0 https://github.com/ROCm/clr.git /tmp/repos/rocm-5.7.0
-          git clone --depth 1 --branch rocm-6.0.0 https://github.com/ROCm/clr.git /tmp/repos/rocm-6.0.0
-          git clone --depth 1 --branch rocm-7.2.4 https://github.com/ROCm/clr.git /tmp/repos/rocm-7.2.4
+
+          fetch_tag() {
+            local name="$1"
+            local url="$2"
+            local tag="$3"
+            local target="/tmp/repos/$name"
+            echo "Fetching $tag from $url into $target..."
+            git init -q "$target"
+            git -C "$target" remote add origin "$url"
+            git -C "$target" fetch -q --depth 1 origin "refs/tags/$tag:refs/tags/$tag"
+            git -C "$target" checkout -q "refs/tags/$tag"
+          }
+
+          fetch_tag "roc-1.9.2" "https://github.com/ROCm/HIP.git" "roc-1.9.2"
+          fetch_tag "rocm-3.5.0" "https://github.com/ROCm/HIP.git" "rocm-3.5.0"
+          fetch_tag "rocm-5.7.0" "https://github.com/ROCm/clr.git" "rocm-5.7.0"
+          fetch_tag "rocm-6.0.0" "https://github.com/ROCm/clr.git" "rocm-6.0.0"
+          fetch_tag "rocm-7.2.4" "https://github.com/ROCm/clr.git" "rocm-7.2.4"
 
       - name: Generate Multi-Version Clickable HTML
         run: |
